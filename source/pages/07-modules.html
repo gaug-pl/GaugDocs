@@ -1,0 +1,15 @@
+<h1>Modules and packages</h1>
+<p class="lead">A module is a <code>.gaug</code> file. <code>export name;</code> publishes members; everything else stays private.</p>
+<pre><code>get "math_utils.gaug" as utils;              # utils.add(...)
+get [add, VERSION] from "math_utils.gaug";   # bind names directly
+get from "math_utils.gaug" [add];</code></pre>
+<p>Paths resolve relative to the importing file. Modules are cached, so state is shared, and circular <code>get</code>s yield <code>null</code>. A module object is a dict of its exported members. <code>private class</code>, <code>private var</code> and <code>private func</code> cannot be exported, though private members inside an exported class are fine. Modules go through the same unused-code lint as your own files.</p>
+<h2>gauglibs and installed packages</h2>
+<p><code>get gauglib name</code> loads an approved library, resolving <code>~/.gaug/packages/&lt;name&gt;/main.gaug</code> (or <code>&lt;name&gt;.gaug</code> for older uploads) and falling back to built-in namespaces. <code>get gaugpathlib "name"</code> loads any package installed in <code>~/.gaug/packages</code>. Both accept <code>as alias</code>.</p>
+<pre><code>get gauglib hash;
+get gaugpathlib "http" as web;
+get gauglib file as ffile;</code></pre>
+<p>Manage packages from the command line: <code>gaug package install|list|remove|search|update|info|upload|login|logout|whoami</code>. See <a href="/@V@/packages/">Packages</a> for what each library provides.</p>
+<h2>embed</h2>
+<p><code>embed("file.txt")</code> inlines a text file as a string literal at parse time. The path resolves relative to the current file; the limit is 4 MiB and the content must not contain NUL bytes.</p>
+<pre><code>var shader = embed("shaders/default.gsl");</code></pre>

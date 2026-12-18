@@ -1,0 +1,20 @@
+<section id="start" data-t="Overview">
+<h1>GAUG</h1>
+<p class="lead">A dynamically-typed scripting language implemented in C. It pairs an approachable Python-flavored syntax with a batteries-included runtime: files, bytes, hashing, HTTP, imaging, audio, GUI and native DLL calls all live under one <code>runtime.*</code> namespace.</p>
+<p><strong>G.A.U.G.</strong> stands for Granular, Application-oriented, Universal, General-purpose Language.</p>
+<p>Programs run on one of two interchangeable engines that produce identical results: a tree-walking interpreter and a bytecode VM that compiles most expressions and statements to stack code, with hot loops further optimized by fused accumulation opcodes and a small numeric JIT.</p>
+<h2>Quick start</h2>
+<pre><code># main.gaug
+print("Hello World!");</code></pre>
+<pre><code>&gt; gaug.exe main.gaug
+Hello World!</code></pre>
+<p>Statements end with <code>;</code>. Comments start with <code>#</code>; <code>## ... ##</code> is a multiline block comment that does not nest. A <code>#!</code> shebang line is ignored.</p>
+<h2>Running programs</h2>
+<table><tr><th>Flag</th><th>Effect</th></tr>
+<tr><td><code>--vm</code></td><td>Bytecode VM. This is the default.</td></tr>
+<tr><td><code>--tree</code></td><td>Tree-walking interpreter only.</td></tr>
+<tr><td><code>--safe</code></td><td>Safe mode; combinable with either engine.</td></tr>
+<tr><td><code>--debug</code></td><td>Dump tokens and trace execution.</td></tr></table>
+<p>The <code>--vm</code> engine (default) compiles literals, variables (including dotted <code>a.b.c</code> names), arithmetic, relational and logical operators with short-circuiting, <code>??</code> and <code>??=</code>, indexing and index assignment, calls, <code>if</code>, <code>while</code>, <code>for</code>, <code>switch</code> and if-expressions to bytecode. Numeric <code>while</code>, <code>for</code> and <code>for-in</code> accumulation loops get fused opcodes that evaluate loop bodies without per-iteration dispatch, and tiny non-recursive numeric functions can inline. Nodes the VM does not cover (<code>attempt</code>, <code>defer</code>, <code>with</code>, <code>unpack()</code> calls, class, type and module declarations) fall back to the tree evaluator <em>per node</em>, so both engines always produce identical results. Embedders can override with <code>gaug_set_vm_enabled(0)</code> after <code>gaug_init()</code>.</p>
+<p>A C embedding API ships in <code>native/</code>: <code>gaug_embed.h</code> and <code>gaug_embed.c</code> wrap the public API (<code>gauglanguage.h</code>) with clean namespaced functions, and <code>native/gaug_host.c</code> is a working host example. The build produces <code>native/gaug.dll</code> and <code>libgaug.dll.a</code> for embedding. See <a href="/@V@/embedding/">Embedding Gaug</a> for the full API.</p>
+</section>

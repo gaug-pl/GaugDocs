@@ -1,0 +1,44 @@
+<h1>Classes</h1>
+<pre><code>class Dog extends Animal -&gt; (
+    var name = "";                     # private field
+    global var legs = 4;               # public field
+    const global tag = "pet";          # public, read-only
+    global func speak() -&gt; ( print(this.name); );
+    func describe() -&gt; ( ... );        # private method
+
+    cmethod this::init(n: string) -&gt; ( this.name = n; );
+    override global func speak() -&gt; ( ... );
+    implements Pet;                      # checked against a 'type new' signature
+);
+
+var d = Dog("rex");
+d.speak();</code></pre>
+<p>Members are private by default; <code>global</code> exposes them and <code>const</code> makes a field or method read-only. Constructor arguments go to <code>cmethod this::init</code>, which may declare parameters; calling the class without them is a runtime error.</p>
+<p><code>extends</code> inherits members. Redefining an inherited method requires <code>override</code>, and so does overriding a method that does not exist, otherwise it is a compile error. <code>const</code> methods cannot be overridden. <code>super</code> refers to the parent class object inside methods. <code>implements</code> checks the class against a <code>type new</code> signature: every declared field and method must exist with a compatible type and matching visibility.</p>
+<p><code>const class</code> freezes the whole definition: the name cannot be redeclared and its own fields resist writes.</p>
+<h2>cmethod hooks</h2>
+<p><code>cmethod this::name()</code> binds internal hooks. Only the names below are allowed; anything else is a compile error.</p>
+<div class="tw"><table><tr><th>Hook</th><th>Used by</th></tr>
+<tr><td><code>init</code></td><td>Constructor arguments (the only mutable internal method)</td></tr>
+<tr><td><code>stringify</code>, <code>numberify</code>, <code>integerify</code>, <code>floatify</code>, <code>booleanify</code></td><td><code>print</code>, interpolation, the <code>*ify</code> builtins, truthiness</td></tr>
+<tr><td><code>nequal</code></td><td>The <code>~=</code> operator</td></tr>
+<tr><td><code>changed</code>, <code>childChanged</code></td><td>Field-write observers: <code>changed(property, oldValue, newValue)</code> on self, <code>childChanged(child, property, oldValue, newValue)</code> on nested objects</td></tr>
+<tr><td><code>getMethods</code></td><td>Reflection; inassignable</td></tr></table></div>
+<h2>Operator overloads</h2>
+<p><code>cmethod init::name()</code> overloads an operator for instances of the class. Five names exist: <code>equal</code> (<code>==</code>), <code>nequal</code> (<code>~=</code>), <code>addition</code> (<code>+</code>), <code>subtraction</code> (<code>-</code>) and <code>multiplication</code> (<code>*</code>). Each takes the other operand as its parameter.</p>
+<pre><code>class Vec -&gt; (
+    var x = 0; var y = 0;
+    cmethod init::addition(other) -&gt; (
+        return Vec(this.x + other.x, this.y + other.y);
+    );
+);
+var sum = Vec(1, 2) + Vec(3, 4);   # calls init::addition</code></pre>
+<h2>Callable instances</h2>
+<p><code>this.onCall -&gt; (...)</code> makes instances callable like functions: <code>obj(args)</code> runs the hook with <code>this</code> bound.</p>
+<pre><code>class Adder -&gt; (
+    var n = 0;
+    this.onCall -&gt; ( return this.n; );
+);
+var a = Adder(41); print(a());   # 41</code></pre>
+<h2>Reflection</h2>
+<p><code>t::getMethods()</code> (or <code>this::getMethods()</code> inside the class) returns a dict of every member, including inherited ones, as <code>{name = {type = "variable"|"function"|...}}</code>. Members are private by default, so reflection reports what the class declares. Dicts can hold methods too: <code>obj.f() -&gt; ( return this&lt;"x"&gt;; );</code> binds <code>this</code> on call.</p>

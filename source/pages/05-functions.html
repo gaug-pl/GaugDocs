@@ -1,0 +1,20 @@
+<h1>Functions</h1>
+<pre><code>func greet(who: string, punct: string) -&gt; (
+    return "Hello, " + who + punct;
+) &gt;&gt;&gt; string;
+
+func sum(...: number) -&gt; ( ... );      # variadic: collects rest into ...
+
+func fetch(url, timeout = 30, retries = 3) -&gt; ( ... );
+fetch("u", retries = 1);               # named arguments
+fetch(retries = 1, url = "u");</code></pre>
+<p>Parameters take annotations (<code>name: type</code> or <code>name &gt;&gt;&gt; type</code>), inline defaults (<code>timeout = 30</code>, evaluated in the function’s defining scope), and a variadic tail (<code>...: number</code>). Calls accept positional and named arguments in any order.</p>
+<p>Defaults evaluate in the function’s defining scope. Functions are values: store them, pass them, call them through variables. Module-level functions capture the module’s scope, so they see its <code>var</code>s and <code>const</code>s.</p>
+<pre><code>var twice = (x) -&gt; ( return x * 2; );  # anonymous, first-class
+var add5 = makeAdder(5);               # closures capture their scope
+() -&gt; ( print("hi"); ) ();            # can be called immediately</code></pre>
+<p><code>const func</code> freezes the definition so the name cannot be redeclared. <code>deprecated['newName'] func oldName() -&gt; (...)</code> marks a function or class method deprecated; calling it prints a warning naming the replacement. <code>private</code> and <code>global</code> modify visibility.</p>
+<h2>Line numbers</h2>
+<p><code>runtime.lineNumber</code> reports the current source line anywhere. Inside a function, <code>func::lineNumber</code> (or <code>func.lineNumber</code>) reports the line of the call site. Inside a class, <code>this::lineNumber</code> reports where the instance was created.</p>
+<pre><code>func where() -&gt; ( return func::lineNumber; );
+print(where());   # the line that called where()</code></pre>

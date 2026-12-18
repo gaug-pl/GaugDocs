@@ -1,0 +1,44 @@
+<h1>Variables, constants and types</h1>
+<pre><code>var name = "World";        # reassignable; 'var x' alone defaults to null
+let alias = name;          # 'let' is an alias for 'var'
+const pi = 3.14159;        # cannot be reassigned
+var score: int = 42;       # ':' is an alias for the '&gt;&gt;&gt;' annotation
+var opt: int? = null;      # '?' suffix = optional (T or null)</code></pre>
+<p>Annotations (<code>&gt;&gt;&gt;</code> or <code>:</code>) enable compile-time checking on variables, parameters, return types, class fields, dict entries and collection elements.</p>
+<pre><code>var score &gt;&gt;&gt; int = 10;
+var items &gt;&gt;&gt; list{int} = [1, 2, 3];
+var config &gt;&gt;&gt; dict{("host") &gt;&gt;&gt; string;} = {("host") = "localhost"};
+func repeat(s: string, n: number) -&gt; ( return s; ) &gt;&gt;&gt; string;</code></pre>
+<p>Unions use <code>|</code> (<code>int | string</code>). Generics use <code>&lt;T&gt;</code> on functions and variables: <code>func id&lt;T&gt;(x: T) -&gt; (...) &gt;&gt;&gt; T;</code> and <code>var box&lt;T&gt; &gt;&gt;&gt; T;</code>. Collection element types use braces: <code>list{int}</code>, <code>dict{("key") &gt;&gt;&gt; string;}</code>. The typechecker runs by default; <code>!typechecker: off</code> on line 1 disables it per file.</p>
+<h2>Pulling dict members</h2>
+<p><code>pull</code> binds dict entries to local names. A missing key is a runtime error that names it.</p>
+<pre><code>var user = {name = "Ada", role = "admin", level = 3;};
+pull {name, level} from user;    # binds name and level
+pull all from user;              # binds every entry (role too)
+print(name);                     # "Ada"</code></pre>
+<h2>Custom types</h2>
+<p><code>type</code> always takes <code>new</code> or <code>modify</code>. <code>type new Name -&gt; ( ... )</code> declares a record or interface body; <code>type new Name = ...</code> accepts a brace record <code>{ ... }</code>, a function signature <code>(params) -&gt; (rets)</code>, or a plain alias. <code>type modify</code> adds fields to an existing record type; <code>...</code> keeps the old ones.</p>
+<pre><code>type new Point = {
+    ("x") &gt;&gt;&gt; int;
+    ("y") &gt;&gt;&gt; int;
+};
+var p &gt;&gt;&gt; Point = {("x") = 1, ("y") = 2};
+
+type new UserID = int | string;                 # alias / union
+type new Handler = (event) -&gt; ();             # function signature
+
+type new Pair&lt;A, B&gt; = { First &gt;&gt;&gt; A; Second &gt;&gt;&gt; B; };
+type modify Point = { z &gt;&gt;&gt; int; ... };  # adds fields; '...' keeps the old ones</code></pre>
+<p>Field attributes go in <code>@[ ... ]</code> after the type: <code>@[default="hello"]</code> supplies a default value, <code>@[required = true]</code> marks the field required, and <code>@[deprecated="newName"]</code> warns on use.</p>
+<h2>Strict types</h2>
+<p>A <code>*</code> prefix makes a strict type: assignments run a runtime <code>requirement</code> predicate and fail with a type error when it returns false.</p>
+<pre><code>type new *Even = number with requirement(n: number) -&gt; (
+    return n % 2 == 0, "must be even";
+);
+var ok &gt;&gt;&gt; *Even = 4;      # passes
+var bad &gt;&gt;&gt; *Even = 5;     # Type error: must be even</code></pre>
+<p>Built-in strict types: <code>*i8</code> to <code>*i64</code>, <code>*u8</code> to <code>*u64</code>, <code>*int</code>, <code>*uint</code>, <code>*byte</code>, <code>*ubyte</code>, <code>*char</code>.</p>
+<h2>Constants on functions and classes</h2>
+<p><code>const func</code> and <code>const class</code> freeze the definition: the name cannot be redeclared or reassigned, and a <code>const class</code> resists field writes on its own members.</p>
+<pre><code>const func hello() -&gt; ( return "hello"; );
+const class config -&gt; ( global const version = "1.0"; );</code></pre>

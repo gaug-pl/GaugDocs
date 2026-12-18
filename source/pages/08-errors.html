@@ -1,0 +1,22 @@
+<h1>Errors and resources</h1>
+<pre><code>error("bad input", enum.errors.VALUE_ERROR, 1);   # kind and line optional
+assert(cond, "msg", enum.errors.TYPE_ERROR, 1);    # raises when cond is falsy</code></pre>
+<p><code>error(message)</code> raises immediately; the kind defaults to <code>RUNTIME_ERROR</code> and the line defaults to 1. <code>assert(cond, ...)</code> takes the same optional arguments and raises only when <code>cond</code> is falsy.</p>
+<p>Kinds: <code>RUNTIME_ERROR</code> (default), <code>TYPE_ERROR</code>, <code>VALUE_ERROR</code>, <code>NAME_ERROR</code>, <code>INDEX_ERROR</code>, <code>KEY_ERROR</code>, <code>IO_ERROR</code>, <code>IMPORT_ERROR</code>, <code>NETWORK_ERROR</code>, all under <code>enum.errors</code>.</p>
+<p>Errors print the file, line, column, source line with a caret, up to two <code>hint:</code> suggestions for common mistakes, and the call stack. Hints are display-only and never reach <code>except</code> handlers. Inside functions, <code>func::lineNumber</code> reports the current line.</p>
+<h2>attempt</h2>
+<p><code>attempt ... except</code> works as a statement or as an expression that yields the try or handler value.</p>
+<pre><code>var port = attempt config.getPort() except (e) -&gt; ( 8080 );
+
+attempt () -&gt; ( risky(); )
+except enum.errors.IO_ERROR (msg) -&gt; ( ... )
+except (msg) -&gt; ( ... )               # catch-all
+success() -&gt; ( ... )                  # only when no error was caught
+finally () -&gt; ( cleanup(); );         # every exit path</code></pre>
+<p>A typed <code>except enum.errors.X</code> catches only that category; unmatched errors propagate. <code>finally</code> also accepts a plain call. <code>return</code>, <code>break</code> and <code>continue</code> (including labeled) propagate correctly through handlers.</p>
+<h2>defer and with</h2>
+<p><code>defer call(args);</code> (functions only) runs calls LIFO at function exit, on <code>return</code>, <code>break</code> or error. Arguments evaluate at exit time.</p>
+<p><code>with expr as name -&gt; ( ... )</code> binds a resource for the block and closes it on every exit path: files, DLL handles, GUI objects and anything with <code>close()</code>. The <code>as name</code> part is optional.</p>
+<pre><code>with runtime.fs.open("data.txt", "write") as f -&gt; (
+    runtime.fs.writeAll(f, runtime.bytes.encode("hello"));
+);</code></pre>

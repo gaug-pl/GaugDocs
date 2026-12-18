@@ -1,0 +1,29 @@
+<h1>Async and threads</h1>
+<pre><code>var t = async fetch();          # runs on a worker task; returns a task
+var result = await t;           # unwraps; errors propagate at the await
+yield;                          # cooperative yield inside async funcs
+yield until counter == 5;       # suspend until a condition holds</code></pre>
+<p><code>async f()</code> schedules the call on a worker task and returns a task value immediately. <code>await</code> unwraps the result or re-raises the task’s error at the await point. <code>yield</code> suspends cooperatively; <code>yield until cond</code> suspends until the condition holds.</p>
+<p>Tasks are lightweight workers inside the process. <code>threads.*</code> wraps real OS threads for CPU-bound work. List and dict arguments are deep-copied into tasks and threads (copy-on-share); class instances, buffers, handles, tasks and functions pass by reference.</p>
+<h2>task.*</h2>
+<div class="tw"><table><tr><th>Function</th><th>Behavior</th></tr>
+<tr><td><code>task.spawn(func, ...args)</code></td><td>Run <code>func</code> on a worker task with the given args; returns the task</td></tr>
+<tr><td><code>task.spawn_list(func, args_list)</code></td><td>Same, with args taken from a list</td></tr>
+<tr><td><code>task.await(task)</code></td><td>Wait for the task; returns its result or propagates its error</td></tr>
+<tr><td><code>task.done(task)</code></td><td>True once the task has finished</td></tr>
+<tr><td><code>task.is_finished(task)</code></td><td>True when the task completed</td></tr>
+<tr><td><code>task.is_alive(task)</code></td><td>True while the task is still running</td></tr>
+<tr><td><code>task.wait_timeout(task, seconds)</code></td><td>Await with a timeout; returns <code>null</code> on timeout</td></tr>
+<tr><td><code>task.kill(task)</code></td><td>Request cooperative cancellation</td></tr>
+<tr><td><code>task.detach(task)</code></td><td>Detach the task</td></tr>
+<tr><td><code>task.parent(task)</code></td><td>The task’s parent, or <code>null</code> for the main task</td></tr>
+<tr><td><code>task.map(func, items)</code></td><td>Apply <code>func</code> to each item in parallel; returns the results in order</td></tr>
+<tr><td><code>task.all(tasks)</code></td><td>Await every task in a list; returns their results in order</td></tr></table></div>
+<p>Task values also expose bound methods such as <code>t.done()</code> and <code>t.wait()</code>.</p>
+<h2>threads.*</h2>
+<div class="tw"><table><tr><th>Function</th><th>Behavior</th></tr>
+<tr><td><code>threads.new(func, ...args)</code></td><td>Return a callable that spawns an OS thread when invoked</td></tr>
+<tr><td><code>threads.list(func, args_list)</code></td><td>Spawn <code>func</code> with args from a list on an OS thread</td></tr>
+<tr><td><code>threads.sleep(seconds)</code></td><td>Sleep the current thread (releases the GIL)</td></tr>
+<tr><td><code>threads.current()</code></td><td>The current task object</td></tr>
+<tr><td><code>threads.parent(task)</code></td><td>The parent of the current or given task</td></tr></table></div>

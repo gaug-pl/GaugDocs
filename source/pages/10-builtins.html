@@ -1,0 +1,82 @@
+<h1>Builtins and libraries</h1>
+<p class="lead">Core functions need no namespace. The <code>string.*</code>, <code>math.*</code>, <code>list.*</code>, <code>dict.*</code>, <code>enum.*</code> and <code>gc.*</code> namespaces are built in. There is no <code>json.*</code> namespace; serialize by hand or use a package.</p>
+<h2>Core functions</h2>
+<div class="tw"><table><tr><th>Function</th><th>Behavior</th></tr>
+<tr><td><code>print(...)</code></td><td>Print all arguments space-separated plus a newline</td></tr>
+<tr><td><code>ask(prompt)</code></td><td>Print the prompt, read one line of stdin, return it without the trailing newline</td></tr>
+<tr><td><code>wait(ms)</code></td><td>Sleep for the given milliseconds</td></tr>
+<tr><td><code>len(x)</code></td><td>Length of a string, list, dict or buffer</td></tr>
+<tr><td><code>type(x)</code></td><td>Runtime type name as a string</td></tr>
+<tr><td><code>supertype(x)</code></td><td>Class name for instances, type name for typed values, <code>"super"</code> for supertypes</td></tr>
+<tr><td><code>stringify(x)</code></td><td>String form; calls the value’s <code>stringify</code> hook when present</td></tr>
+<tr><td><code>numberify(x)</code></td><td>String to number; errors on empty or invalid input</td></tr>
+<tr><td><code>integerify(x)</code></td><td>Number truncated toward zero</td></tr>
+<tr><td><code>floatify(x)</code></td><td>Number as a float</td></tr>
+<tr><td><code>booleanify(x)</code></td><td>Truthiness as a strict boolean</td></tr>
+<tr><td><code>error(msg, kind, line)</code></td><td>Raise an error; kind and line optional</td></tr>
+<tr><td><code>assert(cond, msg, kind, line)</code></td><td>Raise when <code>cond</code> is falsy</td></tr></table></div>
+<h2>string.*</h2>
+<div class="tw"><table><tr><th>Function</th><th>Behavior</th></tr>
+<tr><td><code>string.sub(s, start[, end])</code></td><td>Substring; indexes clamp to the string</td></tr>
+<tr><td><code>string.split(s, sep)</code></td><td>Split into a list of parts</td></tr>
+<tr><td><code>string.join(list, sep)</code></td><td>Join elements with a separator</td></tr>
+<tr><td><code>string.upper(s)</code> / <code>string.lower(s)</code></td><td>Case conversion</td></tr>
+<tr><td><code>string.trim(s)</code></td><td>Strip whitespace at both ends</td></tr>
+<tr><td><code>string.find(s, sub)</code></td><td>Index of the substring, or -1</td></tr>
+<tr><td><code>string.replace(s, from, to)</code></td><td>Replace every occurrence</td></tr>
+<tr><td><code>string.startswith(s, p)</code> / <code>string.endswith(s, p)</code></td><td>Prefix and suffix tests</td></tr>
+<tr><td><code>string.reverse(s)</code></td><td>Reversed copy</td></tr>
+<tr><td><code>string.repeat(s, count)</code></td><td>Repeat up to 1,000,000 times</td></tr>
+<tr><td><code>string.padStart(s, w[, pad])</code> / <code>string.padEnd(s, w[, pad])</code></td><td>Pad to a width (default pad is a space)</td></tr>
+<tr><td><code>string.ord(s)</code> / <code>string.chr(code)</code></td><td>Unicode code point and back; range 1 to 1114111</td></tr>
+<tr><td><code>string.format(tpl, ...)</code></td><td><code>{0}</code>, <code>{1}</code> positional or <code>{name}</code> with a dict arg; <code>{{</code> and <code>}}</code> escape braces</td></tr>
+<tr><td><code>string.urlencode(s)</code> / <code>string.urldecode(s)</code></td><td>Percent-encoding; <code>+</code> decodes to a space</td></tr>
+<tr><td><code>string.builder()</code></td><td>Mutable string builder (a buffer). Members: <code>string.builder.add(b, s)</code>, <code>.str(b)</code>, <code>.len(b)</code>, <code>.clear(b)</code></td></tr></table></div>
+<h2>math.*</h2>
+<div class="tw"><table><tr><th>Function</th><th>Behavior</th></tr>
+<tr><td><code>math.sqrt(x)</code></td><td>Square root; errors on negatives</td></tr>
+<tr><td><code>math.abs(x)</code></td><td>Absolute value</td></tr>
+<tr><td><code>math.min(...)</code> / <code>math.max(...)</code></td><td>Extreme of 1 to 64 numbers</td></tr>
+<tr><td><code>math.floor(x)</code> / <code>math.ceil(x)</code> / <code>math.round(x)</code></td><td>Rounding</td></tr>
+<tr><td><code>math.pow(x, y)</code></td><td>Exponentiation</td></tr>
+<tr><td><code>math.sin(x)</code> / <code>math.cos(x)</code> / <code>math.tan(x)</code></td><td>Radians</td></tr>
+<tr><td><code>math.asin(x)</code> / <code>math.acos(x)</code> / <code>math.atan(x)</code> / <code>math.atan2(y, x)</code></td><td>Inverse trig</td></tr>
+<tr><td><code>math.hypot(...)</code></td><td>Euclidean norm</td></tr>
+<tr><td><code>math.log(x)</code></td><td>Natural log; errors on non-positive input</td></tr>
+<tr><td><code>math.sign(x)</code></td><td>-1, 0 or 1 (NaN stays NaN)</td></tr>
+<tr><td><code>math.clamp(x, lo, hi)</code></td><td>Clamp to a range</td></tr>
+<tr><td><code>math.lerp(a, b, t)</code></td><td>Linear interpolation</td></tr>
+<tr><td><code>math.deg(rad)</code> / <code>math.rad(deg)</code></td><td>Angle conversion</td></tr>
+<tr><td><code>math.isNaN(x)</code> / <code>math.isInf(x)</code></td><td>Special-value tests</td></tr>
+<tr><td><code>math.random()</code> / <code>math.randomseed(seed)</code></td><td>PRNG in [0, 1); not cryptographic, use <code>runtime.random.*</code> for that</td></tr>
+<tr><td><code>math.pi</code>, <code>math.inf</code>, <code>math.low</code></td><td>Constants: pi, infinity, <code>LLONG_MIN</code></td></tr></table></div>
+<h2>list.*</h2>
+<div class="tw"><table><tr><th>Function</th><th>Behavior</th></tr>
+<tr><td><code>list.new([size])</code></td><td>Empty list, or reserved capacity</td></tr>
+<tr><td><code>list.filled(size, value)</code></td><td>List of <code>size</code> copies</td></tr>
+<tr><td><code>list.push(l, v)</code></td><td>Append</td></tr>
+<tr><td><code>list.get(l, i)</code></td><td>Element at index; errors out of range</td></tr>
+<tr><td><code>list.insert(l, i, v)</code></td><td>Insert at index (clamped)</td></tr>
+<tr><td><code>list.remove(l, i)</code></td><td>Remove at index; errors out of range</td></tr>
+<tr><td><code>list.pop(l[, i])</code></td><td>Remove and return (default last; negative counts from the end)</td></tr>
+<tr><td><code>list.slice(l, start[, end])</code></td><td>Slice; negative indexes count from the end</td></tr>
+<tr><td><code>list.copy(l[, deep])</code></td><td>Shallow or deep copy</td></tr>
+<tr><td><code>list.concat(a, b)</code></td><td>New concatenated list</td></tr>
+<tr><td><code>list.reverse(l)</code></td><td>Reverse in place</td></tr>
+<tr><td><code>list.indexOf(l, v)</code> / <code>list.contains(l, v)</code></td><td>Deep-equality search</td></tr>
+<tr><td><code>list.map(l, fn)</code></td><td><code>fn(item, index)</code> per element; builtins may take 1 or 2 args</td></tr>
+<tr><td><code>list.filter(l, fn)</code></td><td>Elements where <code>fn</code> is truthy</td></tr>
+<tr><td><code>list.find(l, fn)</code> / <code>list.findIndex(l, fn)</code></td><td>First match or its index (-1)</td></tr>
+<tr><td><code>list.reduce(l, fn[, init])</code></td><td>Fold with <code>fn(acc, item)</code>; errors on empty without <code>init</code></td></tr>
+<tr><td><code>list.sort(l[, cmp])</code></td><td>In-place mergesort; <code>cmp(a, b)</code> returns negative, 0 or positive</td></tr></table></div>
+<h2>dict.*</h2>
+<div class="tw"><table><tr><th>Function</th><th>Behavior</th></tr>
+<tr><td><code>dict.has(d, key)</code></td><td>Key exists</td></tr>
+<tr><td><code>dict.keys(d)</code> / <code>dict.values(d)</code></td><td>Keys or values as a list</td></tr>
+<tr><td><code>dict.set(d, key, v)</code></td><td>Set an entry; errors on readonly dicts or const entries</td></tr>
+<tr><td><code>dict.remove(d, key)</code></td><td>Remove an entry</td></tr>
+<tr><td><code>dict.copy(d[, deep])</code></td><td>Shallow or deep copy (const flags preserved)</td></tr>
+<tr><td><code>dict.merge(target, source)</code></td><td>Copy source entries into target</td></tr></table></div>
+<h2>gc.* and enum.*</h2>
+<p>Gaug uses a tracing garbage collector; you never free manually. <code>gc.collect()</code> forces a cycle, <code>gc.count()</code> reports live objects, <code>gc.enable()</code>/<code>gc.disable()</code> toggle collection, and <code>gc.setthreshold(n)</code>/<code>gc.getthreshold()</code> control when it triggers. Handles (files, DLLs, GUI objects) are closed by <code>with</code> or <code>defer</code>, not by the collector.</p>
+<p><code>enum.errors</code> holds the nine error categories used by <code>error</code>, <code>assert</code> and typed <code>except</code> clauses; see <a href="/@V@/errors/">Errors and resources</a>.</p>

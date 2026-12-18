@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Control flow and loops | Gaug v1 Documentation</title><meta name="description" content="Gaug documentation: control flow and loops.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%238c8c90'/%3E%3Crect x='8' y='8' width='16' height='16' fill='%23b9b9bd'/%3E%3C/svg%3E"><link rel="stylesheet" href="../../style.css">
+<script>try{var t=localStorage.getItem("gaug-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body data-root="../../" data-ver="v1" data-slug="control-flow">
+<header id="hdr"></header>
+<div class="wrap"><nav id="nav" aria-label="Documentation"></nav><main><h1>Control flow and loops</h1>
+<pre><code>if (score &gt;= 100) -&gt; (
+    print("century");
+) elseif (score &gt;= 50) -&gt; (
+    print("half");
+) else -&gt; (
+    print("low");
+);</code></pre>
+<p>Conditions may be parenthesized or bare, and <code>else</code> may omit <code>-&gt;</code>. <code>if</code> also works as an expression:</p>
+<pre><code>var label = if n &gt; 15 -&gt; "higher" else "lower";
+var r = if (a) -&gt; "x" elseif (b) -&gt; "y" else -&gt; "z";</code></pre>
+<p>Conditions can declare variables. <code>if (var x = expr)</code> binds <code>x</code> in the enclosing scope and tests its truthiness. <code>while (var line = readNext())</code> re-evaluates the declaration each iteration. <code>const</code> and <code>let</code> work too.</p>
+<h2>switch</h2>
+<p><code>switch</code> matches a value against <code>case</code> expressions. Case values are full expressions, evaluated in order, and only one <code>default</code> is allowed.</p>
+<pre><code>switch (n) -&gt; (
+    case 1 -&gt; ( print("one"); );
+    case 42 -&gt; ( print("answer"); );
+    case (computeTarget()) -&gt; ( print("computed"); );
+    default -&gt; ( print("other"); );
+);</code></pre>
+<h2>Loops</h2>
+<pre><code>while (i &lt; 10) -&gt; ( ... );     # re-evaluates each iteration
+for x in items ( ... );        # every element of a list
+for i in 0..10 -&gt; ( ... );     # 0..9, end exclusive; -&gt; required</code></pre>
+<p><code>for ... in</code> accepts a list only; looping over a dict is an error that suggests <code>dict.keys(d)</code>. The range form <code>for i in a..b</code> takes two number expressions evaluated once, counts by 1 up to but not including <code>b</code>, and supports fractional bounds (<code>0.5..3.5</code> yields 0.5, 1.5, 2.5). A descending range like <code>5..0</code> simply does not execute.</p>
+<h2>break, continue and labels</h2>
+<p><code>break</code> and <code>continue</code> work in every loop. For nested loops, put a label after the loop’s closing <code>)</code> and name it at the jump:</p>
+<pre><code>while (a) -&gt; (
+    for x in items -&gt; (
+        if (done(x)) -&gt; ( break lab 'outer'; );
+        if (skip(x)) -&gt; ( continue lab 'outer'; );
+    ) lab 'inner';
+) lab 'outer';</code></pre>
+<p>Labeled jumps also work through <code>attempt</code> handlers. Up to 64 loops may nest.</p>
+<h2>return</h2>
+<p><code>return expr;</code> exits the function with a value, <code>return;</code> returns <code>null</code>, and <code>return a, b, c;</code> returns the values as a list.</p><div class="pn"><a href="../../v1/operators/">&larr; Operators</a><a href="../../v1/functions/">Functions &rarr;</a></div></main></div>
+<footer aria-hidden="true">Gaug</footer><script src="../../partials.js"></script><script src="../../site.js"></script></body></html>

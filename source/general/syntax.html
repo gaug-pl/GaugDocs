@@ -1,0 +1,27 @@
+<h1>Syntax</h1>
+<p class="lead">A quick tour of Gaug's shape. This page applies to every version; the reference links point to @V@.</p>
+<ul><li>Statements end with <code>;</code>. Blocks use <code>-&gt; ( ... )</code>.</li>
+<li><code>#</code> starts a comment; <code>## ... ##</code> is a block comment. A <code>#!</code> shebang line is ignored.</li>
+<li>Dicts use <code>d&lt;"key"&gt;</code> or <code>d.name</code>; <code>d["key"]</code> is a parse error.</li></ul>
+<pre><code>var name = "World";               # variable
+const pi = 3.14159;               # constant
+var score: int = 42;              # annotated
+
+func greet(who: string) -&gt; (
+    return "Hello, {who}";         # interpolation
+) &gt;&gt;&gt; string;
+hi
+
+if (score &gt;= 50) -&gt; ( print("half"); ) else -&gt; ( print("low"); );
+for i in 0..10 -&gt; ( print(i); );
+var port = attempt config.getPort() except (e) -&gt; ( 8080 );</code></pre>
+<div class="tw"><table><tr><th>Construct</th><th>Reference</th></tr>
+<tr><td>Literals, strings, numbers</td><td><a href="/@V@/types/">Values and types</a></td></tr>
+<tr><td><code>var</code>, <code>const</code>, annotations, <code>pull</code></td><td><a href="/@V@/variables/">Variables and annotations</a></td></tr>
+<tr><td>Operators, indexing, dict literals</td><td><a href="/@V@/operators/">Operators</a></td></tr>
+<tr><td><code>if</code>, <code>switch</code>, loops</td><td><a href="/@V@/control-flow/">Control flow and loops</a></td></tr>
+<tr><td><code>func</code>, closures</td><td><a href="/@V@/functions/">Functions</a></td></tr>
+<tr><td><code>class</code>, <code>cmethod</code></td><td><a href="/@V@/classes/">Classes</a></td></tr>
+<tr><td><code>get</code>, <code>export</code></td><td><a href="/@V@/modules/">Modules and packages</a></td></tr>
+<tr><td><code>attempt</code>, <code>defer</code>, <code>with</code></td><td><a href="/@V@/errors/">Errors and resources</a></td></tr>
+<tr><td><code>async</code>, <code>await</code>, <code>yield</code></td><td><a href="/@V@/async/">Async and threads</a></td></tr></table></div>

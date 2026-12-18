@@ -1,0 +1,35 @@
+<h1>Embedding Gaug</h1>
+<p class="lead">Gaug is a C library. <code>gauglanguage.h</code> is the raw API; <code>native/gaug_embed.h</code> wraps it with namespaced <code>gaug_embed_*</code> functions. The build produces <code>native/gaug.dll</code> and <code>libgaug.dll.a</code>; <code>native/gaug_host.c</code> is a working host that runs <code>gaug_host script.gaug [args...]</code> with exit codes 0 success, 1 parse error, 2 runtime error, 3 unreadable file.</p>
+<h2>Lifecycle</h2>
+<pre><code>GaugConfig cfg = { .safe_mode = 0 };
+gaug_init(&amp;cfg);                       // or gaug_embed_init(safe_mode)
+int rc = gaug_run_string(source);         // or gaug_embed_run_file(path)
+const char *err = gaug_last_error();
+gaug_shutdown();</code></pre>
+<p>Scripts run synchronously on the calling thread. <code>gaug_cancel()</code> is lock-free and callable from any thread; <code>gaug_cancelled()</code> reports whether the last run was cancelled. <code>gaug_api_version()</code> returns 1; exports are append-only.</p>
+<p>Per-script setup: <code>gaug_set_filename(name)</code> sets the name reported in errors and <code>runtime.file</code>; <code>gaug_set_args(argc, argv)</code> passes script arguments; <code>gaug_exit_code()</code> reads the code from <code>runtime.os.exit()</code>. VM handles (<code>gaug_vm_create/destroy/run_source</code>) give isolated bytecode state, and <code>gaug_vm_serialize/deserialize</code> snapshot and restore it.</p>
+<h2>Return codes</h2>
+<div class="tw"><table><tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>GAUG_OK</code> (0)</td><td>Ran to completion</td></tr>
+<tr><td><code>GAUG_PARSE_ERROR</code> (1)</td><td>Syntax error; text in <code>gaug_last_error()</code></td></tr>
+<tr><td><code>GAUG_RUNTIME_ERROR</code> (2)</td><td>Runtime error; text in <code>gaug_last_error()</code></td></tr></table></div>
+<p>The embed wrapper adds <code>GAUG_EMBED_IO_ERROR</code> (-1) for file read failures.</p>
+<h2>Values</h2>
+<p>Values cross the boundary as <code>GaugValue</code> boxes (the embed API calls them <code>GaugEmbedValue</code>). Every box is a GC root: always pair a creating call with <code>gaug_value_free</code> / <code>gaug_embed_value_free</code>.</p>
+<div class="tw"><table><tr><th>Group</th><th>Functions</th></tr>
+<tr><td>Types</td><td><code>gaug_value(type, ...)</code> constructs; <code>gaug_value_type</code>, <code>gaug_value_is</code> inspect. Types: number, string, bool, null, list, dict, buffer, function (lambda source), builtin (dotted name), task, handle, bound method, partial, supertype, userdata</td></tr>
+<tr><td>Access</td><td><code>gaug_value_as(v, GAUG_AS_NUMBER|BOOL|CSTRING|STRING|POINTER)</code></td></tr>
+<tr><td>Containers</td><td><code>list_len/push/get</code>, <code>dict_set/get</code>, <code>buffer_size/data</code></td></tr>
+<tr><td>Globals</td><td><code>gaug_set_global(name, v)</code>, <code>gaug_get_global(name)</code>; dotted names walk nested dicts</td></tr>
+<tr><td>Functions</td><td><code>gaug_function_count/name</code>, <code>gaug_call_function(name, args, argc)</code> (positional only), <code>gaug_value_partial</code></td></tr></table></div>
+<h2>Host functions</h2>
+<p><code>gaug_register_host_function(name, fn, user)</code> exposes a C callback to scripts; the callback receives <code>GaugValue *const *args</code> and an argc, and returns a value box or NULL with an error string. Scripts call it like any function. <code>gaug_unregister_host_function</code>, <code>gaug_host_function_count</code> and <code>gaug_host_function_name</code> manage the table. Host functions run while the interpreter lock is held; <code>gaug_cancel()</code> still works.</p>
+<h2>Language customization</h2>
+<p>The embed wrapper exposes the same hooks as <code>gaug_embed_override_builtin</code>, <code>gaug_embed_set_module_resolver</code>, <code>gaug_embed_register_type(_ex)</code>, <code>gaug_embed_register_type_validator</code> and <code>gaug_embed_set_typecheck_default</code>.</p>
+<ul><li><code>gaug_override_builtin(name, fn, user)</code> replaces any builtin or name with a host callback.</li>
+<li><code>gaug_set_module_resolver(fn, user)</code> intercepts <code>get</code>: return module source for a specifier, or NULL to fall through to the filesystem.</li>
+<li><code>gaug_register_type(name, requirement)</code> and <code>gaug_register_type_ex(name, requirement, fields, count)</code> declare host types for <code>&gt;&gt;&gt; Name</code> annotations; a function-box requirement makes a strict <code>*Name</code> validator.</li>
+<li><code>gaug_register_type_validator(name, fn, user)</code> attaches a C validator to an existing type.</li>
+<li><code>gaug_set_typecheck_default(enabled)</code> sets the default typechecker state; per-file pragmas still win.</li></ul>
+<h2>Native calls from scripts</h2>
+<p>Scripts can call back into native code without a custom host: <code>runtime.dll.*</code> invokes exports in existing libraries and <code>runtime.cc.*</code> compiles C source at runtime. The signature-string convention is documented under <a href="/@V@/native/">Native interop</a>.</p>

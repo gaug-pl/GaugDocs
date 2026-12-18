@@ -1,0 +1,31 @@
+<h1>Command line</h1>
+<p class="lead">The executable is <code>gaug</code> (<code>gaug.exe</code> on Windows). Scripts use the <code>.gaug</code> extension.</p>
+<h2>Running a script</h2>
+<pre><code>gaug [--safe] [--vm|--tree] [--debug] script.gaug [args...]</code></pre>
+<div class="tw"><table><tr><th>Flag</th><th>Effect</th></tr>
+<tr><td><code>--vm</code></td><td>Bytecode VM. This is the default.</td></tr>
+<tr><td><code>--tree</code></td><td>Tree-walking interpreter only.</td></tr>
+<tr><td><code>--safe</code></td><td>Safe mode; combinable with either engine. See <a href="/@V@/runtime/">Runtime and safe mode</a>.</td></tr>
+<tr><td><code>--debug</code></td><td>Dump tokens and trace execution</td></tr>
+<tr><td><code>-h</code>, <code>--help</code></td><td>Show help</td></tr>
+<tr><td><code>-v</code>, <code>--version</code></td><td>Show the language version</td></tr></table></div>
+<p>Arguments after the script name are visible to the script through the embedding API’s argument list; inside Gaug, <code>runtime.file</code> describes the running script.</p>
+<h2>Exit codes</h2>
+<div class="tw"><table><tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>0</code></td><td>Success, or the code passed to <code>runtime.os.exit()</code></td></tr>
+<tr><td><code>1</code></td><td>Parse error or runtime error</td></tr>
+<tr><td><code>2</code></td><td>Invalid package command</td></tr></table></div>
+<h2>Package commands</h2>
+<pre><code>gaug package install &lt;name&gt;    # download and install a package
+gaug package list               # installed packages
+gaug package remove &lt;name&gt;
+gaug package search &lt;query&gt;  # search the registry
+gaug package update             # refresh packages
+gaug package info &lt;name&gt;      # package details
+gaug package upload &lt;path&gt;   # publish a package folder
+gaug package login              # authenticate (stores a session)
+gaug package logout
+gaug package whoami</code></pre>
+<p>Packages come from the registry (override with the <code>GAUG_PACKAGE_REGISTRY</code> environment variable) and live in <code>~/.gaug/packages</code>. See <a href="/@V@/packages/">Packages</a> for library contents and <a href="/@V@/modules/">Modules and packages</a> for how scripts load them.</p>
+<h2>Script arguments</h2>
+<p>Anything after the script path is passed to the program. Embedders read them with <code>gaug_set_args</code>; see <a href="/@V@/embedding/">Embedding Gaug</a>.</p>

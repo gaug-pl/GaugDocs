@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Runtime and safe mode | Gaug v1 Documentation</title><meta name="description" content="Gaug documentation: runtime and safe mode.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%238c8c90'/%3E%3Crect x='8' y='8' width='16' height='16' fill='%23b9b9bd'/%3E%3C/svg%3E"><link rel="stylesheet" href="../../style.css">
+<script>try{var t=localStorage.getItem("gaug-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body data-root="../../" data-ver="v1" data-slug="runtime">
+<header id="hdr"></header>
+<div class="wrap"><nav id="nav" aria-label="Documentation"></nav><main><h1>Runtime and safe mode</h1>
+<p class="lead">Runtime services live under <code>runtime.*</code>. The language version is the global <code>VERSION</code>.</p>
+<h2>Reflection and environment</h2>
+<div class="tw"><table><tr><th>Name</th><th>Behavior</th></tr>
+<tr><td><code>VERSION</code></td><td>Language version string (for example <code>"v1"</code>)</td></tr>
+<tr><td><code>runtime.file</code></td><td>Read-only dict describing the running script: <code>path</code> (full path), <code>name</code> (file name), <code>pragma</code> (the line-1 pragma or <code>"None"</code>)</td></tr>
+<tr><td><code>runtime.lineNumber</code></td><td>Current source line</td></tr>
+<tr><td><code>runtime.getName(v)</code></td><td>The binding name of a value as a string</td></tr>
+<tr><td><code>runtime.getInstance(v)</code></td><td>Kind of a binding: <code>"variable"</code>, <code>"constant"</code>, <code>"function"</code>, <code>"class"</code>, <code>"enum"</code> and similar</td></tr>
+<tr><td><code>runtime.safeMode()</code></td><td><code>true</code> under <code>--safe</code></td></tr></table></div>
+<h2>runtime.fs.*: files</h2>
+<div class="tw"><table><tr><th>Function</th><th>Behavior</th></tr>
+<tr><td><code>runtime.fs.open(path, mode)</code></td><td>Open a file; mode is <code>"read"</code>, <code>"write"</code>, <code>"append"</code> or <code>"readwrite"</code>; returns a handle</td></tr>
+<tr><td><code>runtime.fs.close(h)</code></td><td>Close a handle</td></tr>
+<tr><td><code>runtime.fs.read(h, count)</code></td><td>Read up to <code>count</code> bytes; returns a buffer</td></tr>
+<tr><td><code>runtime.fs.readAll(h)</code></td><td>Read the rest of the file as a buffer</td></tr>
+<tr><td><code>runtime.fs.write(h, buf)</code></td><td>Write a buffer; returns bytes written</td></tr>
+<tr><td><code>runtime.fs.writeAll(h, buf)</code></td><td>Write the whole buffer</td></tr>
+<tr><td><code>runtime.fs.flush(h)</code></td><td>Flush buffered data</td></tr>
+<tr><td><code>runtime.fs.seek(h, off[, origin])</code></td><td>Seek; origin is <code>"start"</code> (default), <code>"current"</code> or <code>"end"</code></td></tr>
+<tr><td><code>runtime.fs.tell(h)</code></td><td>Current position</td></tr>
+<tr><td><code>runtime.fs.exists(path)</code></td><td>Path exists</td></tr>
+<tr><td><code>runtime.fs.stat(path)</code></td><td>Dict: <code>size</code>, <code>modified</code>, <code>isDirectory</code>, <code>isFile</code></td></tr>
+<tr><td><code>runtime.fs.list(path)</code></td><td>List of entry dicts: <code>name</code>, <code>isDirectory</code>, <code>isFile</code>, <code>size</code></td></tr>
+<tr><td><code>runtime.fs.mkdir(path)</code> / <code>runtime.fs.remove(path)</code></td><td>Create or delete a file or directory</td></tr>
+<tr><td><code>runtime.fs.rename(from, to)</code> / <code>runtime.fs.copy(from, to)</code></td><td>Move or copy</td></tr></table></div>
+<h2>runtime.bytes.*: buffers</h2>
+<p>Buffers are raw byte arrays. <code>runtime.bytes.new(count[, fill])</code> allocates one; the typed readers and writers are little-endian.</p>
+<div class="tw"><table><tr><th>Group</th><th>Functions</th></tr>
+<tr><td>Basics</td><td><code>new</code>, <code>len</code>, <code>get</code>, <code>set</code>, <code>slice</code>, <code>concat</code>, <code>copy</code>, <code>fill</code>, <code>resize</code>, <code>reverse</code>, <code>indexOf</code>, <code>compare</code></td></tr>
+<tr><td>Text</td><td><code>encode(str)</code> / <code>decode(buf)</code> (UTF-8; decode rejects embedded NUL), <code>fromHex</code> / <code>toHex</code>, <code>fromBase64</code> / <code>toBase64</code></td></tr>
+<tr><td>Typed access</td><td><code>readI8</code>/<code>writeI8</code>, <code>readI16</code>/<code>writeI16</code>, <code>readI32</code>/<code>writeI32</code>, <code>readU16</code>/<code>writeU16</code>, <code>readU32</code>/<code>writeU32</code>, <code>readF32</code>/<code>writeF32</code>, <code>readF64</code>/<code>writeF64</code></td></tr></table></div>
+<p>The <code>buffer</code> gauglib wraps the typed accessors with shorter names; see <a href="../../v1/packages/">Packages</a>.</p>
+<h2>runtime.env.*, runtime.os.* and runtime.time</h2>
+<div class="tw"><table><tr><th>Function</th><th>Behavior</th></tr>
+<tr><td><code>runtime.env.get(name)</code></td><td>Value or <code>null</code></td></tr>
+<tr><td><code>runtime.env.set(name, value)</code> / <code>runtime.env.unset(name)</code></td><td>Set or delete a variable</td></tr>
+<tr><td><code>runtime.env.keys()</code></td><td>All variable names</td></tr>
+<tr><td><code>runtime.os.platform()</code></td><td><code>"windows"</code>, <code>"linux"</code>, <code>"macos"</code>, <code>"web"</code> or <code>"posix"</code></td></tr>
+<tr><td><code>runtime.os.arch()</code></td><td><code>"x86_64"</code>, <code>"arm64"</code>, <code>"x86"</code>, <code>"arm"</code> or <code>"unknown"</code></td></tr>
+<tr><td><code>runtime.os.cwd()</code> / <code>runtime.os.homedir()</code> / <code>runtime.os.tmpdir()</code></td><td>Directories</td></tr>
+<tr><td><code>runtime.os.hostname()</code> / <code>runtime.os.username()</code></td><td>Host and user names</td></tr>
+<tr><td><code>runtime.os.exepath()</code></td><td>Executable path (null on POSIX)</td></tr>
+<tr><td><code>runtime.os.exit(code)</code></td><td>Exit the process</td></tr>
+<tr><td><code>runtime.time()</code></td><td>Monotonic seconds as a number</td></tr></table></div>
+<h2>runtime.random.*</h2>
+<p>Cryptographically secure randomness: <code>bytes(count)</code> (buffer), <code>int(lo, hi)</code> (inclusive), <code>float()</code> in [0, 1), <code>choice(list)</code>, <code>shuffle(list)</code> in place, and <code>uuid()</code> (RFC 4122 v4 string).</p>
+<h2>runtime.http.request</h2>
+<p><code>runtime.http.request(method, url[, body[, headers]])</code> performs one HTTP request and returns a dict: <code>ok</code> (bool), <code>status</code> (number), <code>body</code> (string), <code>headers</code> (dict) and <code>error</code> (string). The method may contain letters and <code>-</code> only. The <code>http</code> gauglib adds verb helpers; see <a href="../../v1/packages/">Packages</a>.</p>
+<h2>runtime.hash.*</h2>
+<p><code>runtime.hash.sha256(data)</code> and <code>runtime.hash.sha3_256(data)</code> return hex digests of a string or buffer. <code>runtime.hash.argon2id(pwd, salt, t_cost, m_cost, lanes[, outlen])</code> returns a PHC-encoded Argon2id hash (cost ranges: t 1-100000, m 8-4194304 KiB, lanes 1-256, outlen 4-4096); <code>runtime.hash.argon2idVerify(encoded, pwd)</code> checks a password against it. The <code>hash</code> gauglib adds SHA-1, MD5, Keccak and pure-Gaug implementations.</p>
+<h2>runtime.image.load and runtime.audio.*</h2>
+<p><code>runtime.image.load(path)</code> decodes an image (PNG, JPEG and friends via stb_image) into a dict: <code>width</code>, <code>height</code> and <code>pixels</code> (an RGBA buffer).</p>
+<p><code>runtime.audio.play(path)</code> plays a WAV file asynchronously, <code>runtime.audio.stop()</code> stops playback, and <code>runtime.audio.beep(freq_hz, duration_ms)</code> plays a sine wave (20-20000 Hz, 1-60000 ms). Audio is Windows-only for now.</p>
+<h2>Safe mode</h2>
+<p><code>gaug.exe --safe script.gaug</code>, or <code>GaugConfig.safe_mode</code> for embedders, removes every capability that touches the outside world. What remains is an allowlist:</p>
+<ul><li>Core builtins: <code>print</code>, <code>len</code>, <code>type</code>, <code>supertype</code>, <code>error</code>, <code>assert</code>, <code>stringify</code>, <code>numberify</code>, <code>integerify</code>, <code>floatify</code>, <code>booleanify</code></li>
+<li><code>string.*</code>, <code>math.*</code>, <code>list.*</code>, <code>dict.*</code>, <code>runtime.bytes.*</code>, <code>runtime.hash.*</code>, <code>task.*</code>, <code>threads.*</code></li>
+<li><code>runtime.safeMode()</code>, <code>runtime.os.platform()</code>, <code>runtime.time()</code></li>
+<li><code>gc.enable</code>, <code>gc.collect</code>, <code>gc.count</code>, <code>gc.getthreshold</code></li></ul>
+<p>Everything else is blocked: <code>wait</code> and <code>ask</code>, filesystem, network, environment, OS details, imports, GUI, DLL and <code>runtime.cc</code>. Safe mode is a capability filter, not a security boundary; run hostile code in an OS-isolated process.</p>
+<p>Pragmas and lint: line-1 directives are <code>!typechecker</code> / <code>!typechecker: off|on</code>, and <code>!unused: off|warn|error</code> for dead function and variable warnings. Prefix intentionally unused names with <code>_</code>. Deprecated warnings go to stderr and runs continue.</p><div class="pn"><a href="../../v1/builtins/">&larr; Builtins and libraries</a><a href="../../v1/native/">Native interop &rarr;</a></div></main></div>
+<footer aria-hidden="true">Gaug</footer><script src="../../partials.js"></script><script src="../../site.js"></script></body></html>
