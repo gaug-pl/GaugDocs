@@ -1,34 +1,54 @@
-# Gaug documentation
+# Gaug
 
-- The site is the top level of this folder: `index.html`, `style.css`, `site.js`, `404.html`, `search.json`, `syntax/`, `v1/`, `v1.0.1/` (and `downloads/` once you add installers). Upload the whole folder to your host as it is. Links are relative, so it also works in a GitHub project repo (`user.github.io/repo/`).
-- Preview: run `python -m http.server 8000` in this folder and open http://localhost:8000/ (opening the HTML files directly with file:// won't follow folder links).
-- `source/` and this README can stay in the repo or be left out.
-- URLs: `/` and `/syntax/` are general. Each version has its own tree: `/v1.0.1/`, `/v1.0.1/types/`, `/v1/`, `/v1/types/`, and so on.
+**G.A.U.G. — Granular, Application-oriented, Universal, General-purpose Language**
 
-## Editing
+Gaug is a dynamically typed scripting language implemented in C. It pairs a Python-flavored syntax with a batteries-included runtime: files, bytes, hashing, HTTP, imaging, audio, GUI, and native DLL calls all live under one `runtime.*` namespace. Programs run on two interchangeable engines that produce identical results: a tree-walking interpreter and a bytecode VM with fused loop opcodes and a small numeric JIT.
 
-`source/` regenerates the pages in this folder: `python source/build.py`.
+## Quick start
 
-Every page is a plain HTML fragment — no lists to edit, files are auto-discovered:
+```gaug
+# main.gaug
+print("Hello World!");
+```
 
-- `source/pages/NN-slug.html` — pages shared by every version. The `NN-` prefix sets the navigation order; the rest of the filename is the URL (`04-control-flow.html` → `/v1.0.1/control-flow/`). The page title comes from its `<h1>`.
-- `source/general/slug.html` — pages outside the versions (like `syntax.html`). Home is always first.
-- `source/start.html` — the overview fragment that feeds the Home page and the bottom of each version's Overview page.
-- `source/content/<version>/<slug>.html` — per-version pages. A file whose slug matches a shared page replaces that page for that version only; any other name adds a version-only page. `index.html` replaces the version Overview, `installation.html` replaces the generated Installation page. Version-only pages sort after the shared ones, by filename.
+```
+> gaug main.gaug
+Hello World!
+```
 
-Versions, labels and the v1 notice banner are listed at the top of `source/build.py`. Delete the `note` for v1 once its pages are real. In fragments, `@V@` expands to the latest version id (used by the Syntax page links).
-- The gray icon is temporary: replace the inline SVG in `build.py` (`logo`, `icon`).
+Statements end with `;`. Comments start with `#`; `## ... ##` is a multiline block comment.
 
-## Installers (the Installation page)
+## Highlights
 
-Each version has an Installation page (`/v1.0.1/installation/`, `/v1/installation/`).
+- **First-class types**: numbers, strings with interpolation, lists, dicts, functions, classes, tasks, buffers, and handles. Optional compile-time type annotations with generics, unions, and strict types.
+- **Classes**: inheritance with `extends`/`override`, `implements` interfaces, private-by-default members, and `this::*` lifecycle hooks.
+- **Modules**: `.gaug` files with `export`, plus an on-demand package system (`gauglib`, `gaugpathlib`) managed by `gaug package`.
+- **Async**: `async`/`await` tasks with `task.*` combinators and real OS threads via `threads.*`.
+- **Native interop**: `runtime.dll.*` calls into shared libraries, `runtime.cc.*` compiles C at runtime, and a C embedding API (`native/gaug_embed.h`) for hosts.
+- **GUI**: windows, widgets, and a canvas under `runtime.gui.*`.
+- **Errors**: typed `error`/`assert` with `enum.errors` kinds, `attempt ... except ... finally`, `defer`, and `with` resource blocks.
+- **Safe mode**: `--safe` disables file, network, environment, OS, and native-call builtins for running untrusted code.
 
-1. Put the files in `source/downloads/<version>/` (for example `source/downloads/v1.0.1/gaug-1.0.1-windows-x64.zip`).
-2. Run `python source/build.py`. The files are copied to `downloads/<version>/`, grouped by system, and listed with size and SHA-256.
-3. Upload the changed files again.
+## Documentation
 
-The system is detected from the file name (`win`, `linux`, `mac`) or extension (`.exe`, `.msi`, `.dmg`, `.pkg`, `.deb`, `.rpm`, `.AppImage`, `.tar.gz`, `.zip`, `.7z`). Anything else is listed under Other. To override a file's group, give it a label or add a note, edit `source/downloads/installs.json`:
+The full reference lives in this repository:
 
-    {"v1.0.1": {"gaug-setup.exe": {"platform": "Windows", "label": "Installer", "note": "Recommended"}}, "v1": {}}
-
-A version with no files shows "not available yet". Check your host's file-size limits for large installers.
+| Page | Covers |
+|---|---|
+| [Overview](v1/) | language version and feature summary |
+| [Values and types](v1/types/) | every type, literals, annotations |
+| [Variables](v1/variables/) | `var`/`let`/`const`, `type new`/`modify`, strict types |
+| [Operators](v1/operators/) | arithmetic, string building, indexing, dicts |
+| [Control flow](v1/control-flow/) | `if` expressions, `switch`, loops, labels |
+| [Functions](v1/functions/) | defaults, named args, variadic, closures |
+| [Classes](v1/classes/) | inheritance, hooks, operator overloads |
+| [Modules](v1/modules/) | `get`, gauglibs, packages, `embed()` |
+| [Errors](v1/errors/) | kinds, `attempt`, `defer`, `with` |
+| [Async](v1/async/) | `task.*`, `threads.*`, copy-on-share |
+| [Builtins](v1/builtins/) | core functions and `string`/`math`/`list`/`dict`/`gc` |
+| [Runtime](v1/runtime/) | `runtime.*` namespaces, safe mode |
+| [Native interop](v1/native/) | `dll.*`, `cc.*`, `gui.*` |
+| [Packages](v1/packages/) | the seven gauglibs |
+| [Command line](v1/command-line/) | flags, `gaug package`, exit codes |
+| [Syntax](syntax/) | grammar reference |
+| [Embedding](embedding/) | the C embedding API |
