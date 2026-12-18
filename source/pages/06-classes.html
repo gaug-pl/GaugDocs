@@ -33,12 +33,5 @@ d.speak();</code></pre>
     );
 );
 var sum = Vec(1, 2) + Vec(3, 4);   # calls init::addition</code></pre>
-<h2>Callable instances</h2>
-<p><code>this.onCall -&gt; (...)</code> makes instances callable like functions: <code>obj(args)</code> runs the hook with <code>this</code> bound.</p>
-<pre><code>class Adder -&gt; (
-    var n = 0;
-    this.onCall -&gt; ( return this.n; );
-);
-var a = Adder(41); print(a());   # 41</code></pre>
 <h2>Reflection</h2>
 <p><code>t::getMethods()</code> (or <code>this::getMethods()</code> inside the class) returns a dict of every member, including inherited ones, as <code>{name = {type = "variable"|"function"|...}}</code>. Members are private by default, so reflection reports what the class declares. Dicts can hold methods too: <code>obj.f() -&gt; ( return this&lt;"x"&gt;; );</code> binds <code>this</code> on call.</p>
